@@ -1,108 +1,47 @@
 # Girth-Dependent Lower Bounds on Degree-3 Vertices in 3-Core-Critical Graphs
 
-Companion Lean 4 formalization, finite witnesses, and computational checks for *"Girth-Dependent Lower Bounds on Degree-3 Vertices in 3-Core-Critical Graphs"* by Aryan Doshi.
+Companion Lean 4 proofs, finite witnesses, and verification scripts for *"Girth-Dependent Lower Bounds on Degree-3 Vertices in 3-Core-Critical Graphs"* by Aryan Doshi.
 
-## Summary
+## What Was Found
 
-A finite simple graph $G$ with $\delta(G) \ge 3$ is **3-core-critical** if no proper nonempty subgraph of $G$ has minimum degree at least 3. Writing $L = \{v \in V(G) : \deg(v) = 3\}$, $H = \{v \in V(G) : \deg(v) \ge 4\}$, $h = |H|$, and $\delta' = \sum_{v \in H}(\deg(v) - 4)$, every 3-core-critical graph on $n$ vertices with girth at least $g \ge 3$ satisfies:
+A finite simple graph $G$ with minimum degree at least 3 is **3-core-critical** if deleting any vertex or edge leaves no nonempty subgraph of minimum degree at least 3. Write $L$ for the degree-3 vertices, $H$ for the vertices of degree at least 4, $h = |H|$, and $\delta' = \sum_{v \in H}(\deg(v) - 4)$.
 
-$$(g + 1)|L| \ge (g - 1)(4h + \delta'), \qquad |L| \ge \frac{4(g - 1)}{5g - 3}\,n, \qquad h \le \frac{g + 1}{5g - 3}\,n.$$
+- **Main bound (Theorem 1):** Every 3-core-critical graph on $n$ vertices with girth at least $g \ge 3$ satisfies
+  $$(g + 1)|L| \ge (g - 1)(4h + \delta'), \qquad |L| \ge \frac{4(g - 1)}{5g - 3}\,n, \qquad h \le \frac{g + 1}{5g - 3}\,n.$$
+- **Restricted Erdos-Gyarfas corollaries:** Any minimal counterexample to the Erdos-Gyarfas Conjecture in the triangle-free class ($g \ge 5$) would satisfy $|L| \ge \frac{8}{11}n$ ($h \le \frac{3}{11}n$). Any minimal counterexample in the bipartite class ($g \ge 6$) would satisfy $|L| \ge \frac{20}{27}n$ ($h \le \frac{7}{27}n$).
+- **Sharpness witnesses:** Four explicit `graph6` witnesses in `ancillary/` hit zero slack in Theorem 1 at $g = 3$ ($n = 78, 240$), $g = 5$ ($n = 264$), and bipartite $g = 6$ ($n = 432$). All four contain longer power-of-2 cycles and are not Erdos-Gyarfas counterexamples.
+- **Triangle barrier:** When triangles are allowed ($g = 3$), an Eulerian-triangle construction on 4-regular graphs of large girth achieves $|L| = 2h$ while forbidding any finite list $\{C_4, C_8, \dots, C_{2^K}\}$.
 
-For the Erdos-Gyarfas Conjecture restricted to triangle-free graphs ($g \ge 5$) and bipartite graphs ($g \ge 6$), any minimal counterexample in those classes would satisfy $|L| \ge \frac{8}{11}n$ and $|L| \ge \frac{20}{27}n$.
+## How It Was Found and Verified
 
-## Repository Layout
+The proof uses componentwise handshaking in the induced subgraph $G[L]$ and a deletion argument on tree components: removing a tree component $C \subseteq G[L]$ forces some hub in $H$ to have two neighbors in $C$, closing a cycle of length at least $g$ whose path inside $C$ supplies at least $g - 3$ internal vertices.
 
-```text
-3-core-critical-girth/
-├── .github/workflows/verify.yml
-├── ancillary/
-│   ├── SHA256SUMS.txt
-│   ├── verify_witnesses.py
-│   ├── verify_witnesses_nx.py
-│   ├── witness_g5_n264.g6
-│   ├── witness_bip_g6_n432.g6
-│   ├── witness_pg23_n78.g6
-│   └── witness_gq33_n240.g6
-├── lean4/
-│   ├── lakefile.toml
-│   ├── lean-toolchain
-│   ├── lake-manifest.json
-│   ├── AxiomCheck.lean
-│   ├── C3Theorem1.lean
-│   └── C3Theorem1/
-│       ├── Stage1Criticality.lean
-│       ├── Stage2Components.lean
-│       ├── Stage3HubLemma.lean
-│       ├── Stage4Theorem1.lean
-│       ├── Stage5MinimalCounterexamples.lean
-│       └── Stage6StatementAudit.lean
-└── fuzz/
-    ├── fuzz_audit.py
-    └── fuzz_audit_results.json
-```
+Every core claim is checked independently in three ways:
 
-## 1. Verify the Ancillary Witnesses
+1. **Lean 4 formalization (`lean4/`):** Formalizes Lemma 1, Theorem 1, Corollaries 1 and 2, non-vacuity at girths 3 and 5 (including the Petersen graph), and sharpness/hypothesis mutations from root Mathlib `SimpleGraph` definitions (`leanprover/lean4:v4.37.0-rc2`, zero `sorry`s, standard axioms `[propext, Classical.choice, Quot.sound]` only).
+   ```bash
+   cd lean4
+   lake exe cache get
+   lake build C3Theorem1
+   lake env lean AxiomCheck.lean
+   ```
+2. **Witness verifiers (`ancillary/`):** Run from inside `ancillary/` (checksum paths in `SHA256SUMS.txt` are relative to that folder). `verify_witnesses.py` uses the Python standard library only (`< 1s`); `verify_witnesses_nx.py` cross-checks the same four graphs with NetworkX (`>= 3.3`).
+   ```bash
+   cd ancillary
+   sha256sum -c SHA256SUMS.txt
+   python verify_witnesses.py
+   python verify_witnesses_nx.py
+   ```
+3. **Fuzzing audit (`fuzz/`):** `fuzz/fuzz_audit.py` tests Theorem 1 and the edge bound $m \le 2n - g + 1$ on 4,382 peel-and-retest verified 3-core-critical graphs with 0 violations (`fuzz/fuzz_audit_results.json`).
 
-The primary verifier uses the Python standard library only and runs in under 1 second (it writes a local `witness_verification_report.json` summary that is ignored by git and not included in `SHA256SUMS.txt`):
+## What It Means
 
-```bash
-cd ancillary
-sha256sum -c SHA256SUMS.txt
-python verify_witnesses.py
-```
-
-An independent cross-check verifier uses NetworkX (`from_graph6_bytes`, `k_core`, `girth`, `is_bipartite`, and `simple_cycles(..., length_bound=8)`):
-
-```bash
-cd ancillary
-pip install "networkx>=3.3"
-python verify_witnesses_nx.py
-```
-
-| File | Class | n | m | h | L-count | Girth | C4, C8 | Theorem 1 Slack | Verified Power-of-2 Cycles |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| `witness_g5_n264.g6` | 3-core-critical | 264 | 432 | 72 | 192 | 5 | 0, 0 | 0 | 16, 32, 64, 128 |
-| `witness_bip_g6_n432.g6` | Bipartite 3-core-critical | 432 | 704 | 112 | 320 | 6 | 0, 0 | 0 | 16, 32, 64, 128, 256 |
-| `witness_pg23_n78.g6` | Eulerian-triangle barrier (`PG(2,3)`) | 78 | 130 | 26 | 52 | 3 | 0, 0 | 0 | 16, 32 |
-| `witness_gq33_n240.g6` | Eulerian-triangle barrier (`GQ(3,3)`) | 240 | 400 | 80 | 160 | 3 | 0, 0 | 0 | 16, 32, 64, 128 |
-
-All four graphs contain longer power-of-2 cycles and are not Erdos-Gyarfas counterexamples.
-
-## 2. Build and Audit the Lean 4 Formalization
-
-Toolchain: `leanprover/lean4:v4.37.0-rc2` with Mathlib commit `0c200c9b54fe785fbaeea52be8f47c60245788bc` (pinned in `lean4/lake-manifest.json`).
-
-```bash
-cd lean4
-lake exe cache get
-lake build C3Theorem1
-lake env lean AxiomCheck.lean
-```
-
-All declarations live in namespace `C3Theorem1`, compile with zero `sorry`s, and depend only on `[propext, Classical.choice, Quot.sound]`. Note that `IsMinimalEGCounterexample` encodes subgraph-minimality (no proper nonempty subgraph is a counterexample), which is implied by global `(|V|, |E|)`-minimality in the paper's Definition 1; the Lean corollaries therefore apply to every subgraph-minimal counterexample as well as every globally minimal one.
-
-| Paper Result | Lean Declaration | Module |
-| :--- | :--- | :--- |
-| Lemma 1 | `minimal_is_three_core_critical`, `minimal_c4_free` | `Stage5MinimalCounterexamples.lean` |
-| Theorem 1 | `theorem1_main`, `theorem1_linear_L`, `theorem1_linear_H` | `Stage4Theorem1.lean` |
-| Corollary 1 | `girth_ge_five_of_trifree_c4free`, `corollary1_minimal_trifree` | `Stage5MinimalCounterexamples.lean` |
-| Corollary 2 | `girth_ge_six_of_bipartite_c4free`, `corollary2_minimal_bipartite` | `Stage5MinimalCounterexamples.lean` |
-| Non-vacuity (`g = 3` and `g >= 5`) | `K4_isThreeCoreCritical`, `G6_isThreeCoreCritical`, `connected_cubic_isThreeCoreCritical`, `petersen_isThreeCoreCritical`, `petersen_girth_ge_five` | `Stage6StatementAudit.lean` |
-| Sharpness and hypothesis mutations | `theorem1_mutation_tight_at_g3`, `theorem1_mutation_needs_girth_hypothesis`, `K5_not_isThreeCoreCritical`, `theorem1_mutation_needs_criticality_hypothesis` | `Stage6StatementAudit.lean` |
-
-Remarks 1, 2, and 3, and the witness constructions, are not formalized in Lean 4.
-
-## 3. Peel-and-Retest Fuzzing Audit
-
-`fuzz/fuzz_audit.py` generates and checks 3-core-critical graphs via iterative edge deletion and 3-core peeling, testing Theorem 1 and the edge bound $m \le 2n - g + 1$ across 4,382 graphs ($n = 13$ to $432$, 4,303 non-cubic, 2,027 with $\delta' > 0$, 0 violations). Random families stayed well above equality (minimum slack 16 to 30, and local-search runs stayed at slack $\ge 266$), while the 25 exact zero-slack hits came from the sharp witnesses and their perturbations. Saved output is in `fuzz/fuzz_audit_results.json`.
-
-```bash
-python fuzz/fuzz_audit.py
-```
+- **Tighter structural limits for restricted classes:** Inside the triangle-free and bipartite classes, minimal Erdos-Gyarfas counterexamples must be even more predominantly cubic than the universal $2/3$ bound ($8/11 \approx 72.7\%$ and $20/27 \approx 74.1\%$), tightening degree-count constraints in bipartite SAT searches without using edge contractions.
+- **Pinpointing the general-case obstacle:** At $g = 3$, forbidding finite sets of power-of-2 cycles alongside 3-core criticality cannot push past $|L| = 2h$ when triangles are present. Any improvement past $2/3$ in general graphs must exploit structure beyond 3-core criticality and local cycle exclusions.
 
 ## Use of AI Tools
 
-Large language model assistants were used during this project for exploratory proof search, drafting, literature retrieval, Python scripting, and Lean 4 tactic assistance. The results do not rest on trust in those tools: the main lemma, theorem, and corollaries are checked by the Lean 4 kernel (see `AxiomCheck.lean`), the witnesses are checked by two independent verifiers, and the author reviewed the proofs and the Lean theorem statements and takes responsibility for all content.
+Large language model assistants were used during this project for exploratory proof search, drafting, literature retrieval, Python scripting, and Lean 4 tactic assistance. Correctness is checked by the Lean 4 kernel (`AxiomCheck.lean`), two independent Python witness verifiers, and author review of the proofs and Lean statements.
 
 ## License
 
