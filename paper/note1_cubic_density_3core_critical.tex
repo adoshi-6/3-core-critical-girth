@@ -36,7 +36,7 @@ For the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture restricted to triangle-free graphs
 
 \section{Introduction}
 
-The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture~\cite{Erdos1993,Erdos1997} asserts that every finite simple graph with minimum degree at least $3$ contains a simple cycle whose length is a power of $2$. For an $n$-vertex graph $G$, writing $L = \{v \in V(G) : \deg_G(v) = 3\}$, $H = \{v \in V(G) : \deg_G(v) \ge 4\}$, and $h = |H|$, Carr~\cite{Carr2026} proved that $|L| \ge \frac{4}{7}n$ in any minimal counterexample, and Ducoffe and Dumitru~\cite{DucoffeDumitru2026} improved this to $|L| \ge \frac{2}{3}n$ in any monotone (subgraph-closed) class (Proposition~3.4) and $|L| \ge \frac{2}{3}n + 1$ in general graphs (Theorem~3.7). Independently, graphs with $\delta(G) \ge 3$ and no proper subgraph of minimum degree at least $3$ were studied by Erd\H{o}s, Faudree, Gy\'{a}rf\'{a}s, and Schelp~\cite{EFGS1988} and by Narins, Pokrovskiy, and Szab\'{o}~\cite{NPS2017}.
+The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture (c.\ 1994--95;~\cite{Erdos1993,Erdos1997}) asserts that every finite simple graph with minimum degree at least $3$ contains a simple cycle whose length is a power of $2$. The conjecture is verified for 3-connected cubic planar graphs~\cite{HK2013} and $P_{13}$-free graphs~\cite{Hegde2024}, and computationally for all graphs on $n \le 40$ vertices, all cubic graphs on $n \le 48$, and all bipartite graphs on $n \le 66$~\cite{DucoffeDumitru2026}. For an $n$-vertex graph $G$, writing $L = \{v \in V(G) : \deg_G(v) = 3\}$, $H = \{v \in V(G) : \deg_G(v) \ge 4\}$, and $h = |H|$, Carr~\cite{Carr2026} proved that $|L| \ge \frac{4}{7}n$ in any minimal counterexample, and Ducoffe and Dumitru~\cite{DucoffeDumitru2026} improved this to $|L| \ge \frac{2}{3}n$ in any monotone (subgraph-closed) class (Proposition~3.4) and $|L| \ge \frac{2}{3}n + 1$ in general graphs (Theorem~3.7), while also showing that any minimal counterexample is $2$-edge-connected (either biconnected or a $1$-clique-sum of two biconnected graphs). Independently, graphs with $\delta(G) \ge 3$ and no proper subgraph of minimum degree at least $3$ were studied by Erd\H{o}s, Faudree, Gy\'{a}rf\'{a}s, and Schelp~\cite{EFGS1988} and by Narins, Pokrovskiy, and Szab\'{o}~\cite{NPS2017}.
 
 This note proves a girth-dependent lower bound on $|L|$ for all $3$-core-critical graphs (Theorem~\ref{thm:main}), derives sharper conditional constants for minimal triangle-free and bipartite Erd\H{o}s--Gy\'{a}rf\'{a}s counterexamples (Corollaries~\ref{cor:trifree} and~\ref{cor:bipartite}), characterizes equality (Remark~\ref{rem:equality}), and exhibits an Eulerian-triangle family showing that triangles are the exact local obstruction at $g = 3$ (Remark~\ref{rem:barrier}). The Lean~4 formalization, finite witnesses, and verification scripts are available at \url{https://github.com/adoshi-6/3-core-critical-girth}.
 
@@ -374,6 +374,16 @@ Discrete Mathematics \textbf{165--166} (1997), 227--231.
 P.~Erd\H{o}s, R.~Faudree, A.~Gy\'{a}rf\'{a}s, and R.~H.~Schelp,
 \emph{Cycles in graphs without proper subgraphs of minimum degree 3},
 Ars Combinatoria \textbf{25B} (1988), 195--201.
+
+\bibitem{HK2013}
+C.~C.~Heckman and R.~Krakovski,
+\emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture for cubic planar graphs},
+Electron.\ J.\ Combin.\ \textbf{20} (2013), \#P7.
+
+\bibitem{Hegde2024}
+A.~S.~Hegde, R.~B.~Sandeep, and P.~Shashank,
+\emph{Erd\H{o}s--Gy\'{a}rf\'{a}s conjecture on graphs without long induced paths},
+preprint, \texttt{arXiv:2410.22842} (2024).
 
 \bibitem{NPS2017}
 L.~Narins, A.~Pokrovskiy, and T.~Szab\'{o},
