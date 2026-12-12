@@ -36,7 +36,7 @@ For the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture restricted to triangle-free graphs
 
 \section{Introduction}
 
-The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture~\cite{Erdos1997} asserts that every finite simple graph with minimum degree at least $3$ contains a simple cycle whose length is a power of $2$. For an $n$-vertex graph $G$, writing $L = \{v \in V(G) : \deg_G(v) = 3\}$, $H = \{v \in V(G) : \deg_G(v) \ge 4\}$, and $h = |H|$, Carr~\cite{Carr2026} proved that $|L| \ge \frac{4}{7}n$ in any minimal counterexample, and Ducoffe and Dumitru~\cite{DucoffeDumitru2026} improved this to $|L| \ge \frac{2}{3}n$ in any monotone (subgraph-closed) class (Proposition~3.4) and $|L| \ge \frac{2}{3}n + 1$ in general graphs (Theorem~3.7), asking in Section~6 whether $h \le n/k$ holds for an absolute constant $k > 3$. Independently, graphs with $\delta(G) \ge 3$ and no proper subgraph of minimum degree at least $3$ were studied by Erd\H{o}s, Faudree, Gy\'{a}rf\'{a}s, and Schelp~\cite{EFGS1988} and by Narins, Pokrovskiy, and Szab\'{o}~\cite{NPS2017}.
+The Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture~\cite{Erdos1993,Erdos1997} asserts that every finite simple graph with minimum degree at least $3$ contains a simple cycle whose length is a power of $2$. For an $n$-vertex graph $G$, writing $L = \{v \in V(G) : \deg_G(v) = 3\}$, $H = \{v \in V(G) : \deg_G(v) \ge 4\}$, and $h = |H|$, Carr~\cite{Carr2026} proved that $|L| \ge \frac{4}{7}n$ in any minimal counterexample, and Ducoffe and Dumitru~\cite{DucoffeDumitru2026} improved this to $|L| \ge \frac{2}{3}n$ in any monotone (subgraph-closed) class (Proposition~3.4) and $|L| \ge \frac{2}{3}n + 1$ in general graphs (Theorem~3.7). Independently, graphs with $\delta(G) \ge 3$ and no proper subgraph of minimum degree at least $3$ were studied by Erd\H{o}s, Faudree, Gy\'{a}rf\'{a}s, and Schelp~\cite{EFGS1988} and by Narins, Pokrovskiy, and Szab\'{o}~\cite{NPS2017}.
 
 This note proves a girth-dependent lower bound on $|L|$ for all $3$-core-critical graphs (Theorem~\ref{thm:main}), derives sharper conditional constants for minimal triangle-free and bipartite Erd\H{o}s--Gy\'{a}rf\'{a}s counterexamples (Corollaries~\ref{cor:trifree} and~\ref{cor:bipartite}), characterizes equality (Remark~\ref{rem:equality}), and exhibits an Eulerian-triangle family showing that triangles are the exact local obstruction at $g = 3$ (Remark~\ref{rem:barrier}). The Lean~4 formalization, finite witnesses, and verification scripts are available at \url{https://github.com/adoshi-6/3-core-critical-girth}.
 
@@ -83,8 +83,8 @@ In any $3$-core-critical graph, the high-degree vertices $H$ form an independent
 
 As a running example, consider the $6$-vertex graph $G_6$ in Figure~\ref{fig:mechanism}(a): two degree-$4$ hubs $h_1, h_2 \in H$ adjacent to all four degree-$3$ vertices $a_1, a_2, b_1, b_2 \in L$, plus the two edges $a_1a_2$ and $b_1b_2$. Here $h = 2$, $|L| = 4$, $\delta' = 0$, $\girth(G_6) = 3$, and $G_6$ is $3$-core-critical (deleting any edge triggers a peeling cascade that empties the $3$-core). At $g = 3$, Theorem~\ref{thm:main} holds with exact equality: $(3 + 1) \cdot 4 = (3 - 1)(4 \cdot 2 + 0) = 16$. Two small checks also show neither hypothesis of Theorem~\ref{thm:main} can be dropped:
 \begin{itemize}
-  \item \emph{Girth matters:} $G_6$ is $3$-core-critical of girth $3$, yet violates~\eqref{eq:main} at $g = 4$, since $(4 + 1) \cdot 4 = 20 < 24 = (4 - 1) \cdot 8$.
-  \item \emph{Criticality matters:} $K_5$ has $\delta(K_5) = 4 \ge 3$ and $\girth(K_5) = 3$ with $h = 5$, $|L| = 0$, $\delta' = 0$, violating~\eqref{eq:main} ($0 < 40$) because $K_5$ contains $K_4$ and is not $3$-core-critical.
+  \item \emph{Girth hypothesis:} $G_6$ is $3$-core-critical of girth $3$, yet violates~\eqref{eq:main} at $g = 4$, since $(4 + 1) \cdot 4 = 20 < 24 = (4 - 1) \cdot 8$.
+  \item \emph{Criticality hypothesis:} $K_5$ has $\delta(K_5) = 4 \ge 3$ and $\girth(K_5) = 3$ with $h = 5$, $|L| = 0$, $\delta' = 0$, violating~\eqref{eq:main} ($0 < 40$) because $K_5$ contains $K_4$ and is not $3$-core-critical.
 \end{itemize}
 
 \begin{figure}[t]
@@ -205,7 +205,7 @@ If $G$ is a minimal counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture 
 If $G$ is a minimal counterexample to the Erd\H{o}s--Gy\'{a}rf\'{a}s Conjecture within the class of bipartite graphs, then $\girth(G) \ge 6$, $|L| \ge \frac{20}{7}h + \frac{5}{7}\delta'$, $|L| \ge \frac{20}{27}n$, and $h \le \frac{7}{27}n$.
 \end{corollary}
 
-In Section~5.2 of~\cite{DucoffeDumitru2026}, Ducoffe and Dumitru omit their contraction-based constraints $(C_2)$ and $(C_3)$ from their bipartite SAT encoding $E_3$ because edge contractions may not preserve bipartiteness, keeping only $(C_1)$ ($h \le \lfloor n/3 \rfloor$). Because Theorem~\ref{thm:main} uses deletions only, Corollary~\ref{cor:bipartite} strengthens $(C_1)$ in $E_3$ to $h \le \lfloor 7n/27 \rfloor$ (for example, $h \le 17$ instead of $h \le 22$ at $n = 67$); this is stated as a structural consequence rather than a computational result.
+In Section~5.2 of~\cite{DucoffeDumitru2026}, Ducoffe and Dumitru omit their contraction-based constraints $(C_2)$ and $(C_3)$ from their bipartite SAT encoding $E_3$ because edge contractions may not preserve bipartiteness, keeping only $(C_1)$ ($h \le \lfloor n/3 \rfloor$). Because Theorem~\ref{thm:main} uses deletions only, Corollary~\ref{cor:bipartite} strengthens $(C_1)$ in $E_3$ to $h \le \lfloor 7n/27 \rfloor$ (for example, $h \le 17$ instead of $h \le 22$ at $n = 67$); this is a direct structural consequence, with no new SAT runs reported here.
 
 \section{Sharpness, Equality Characterization, and Ancillary Witnesses}
 
@@ -305,7 +305,7 @@ Choosing $g_M > \frac{2}{3} \cdot 2^K$ forbids $C_4, C_8, \dots, C_{2^K}$. Two e
 \section{Verification, Availability, and AI-Assistance Statement}
 
 \subsection*{Self-containment}
-Every mathematical statement in this note is proved or described in the text. Statements resting on computation specify the algorithm and its inputs (Sections~4 and~6). The companion repository holds only (i) certificates too large to print (the explicit \texttt{graph6} witness encodings and fuzz logs), (ii) the code used, and (iii) the Lean~4 files. A reader can check the claims from the text alone, up to the bulk certificates, which are identified individually in Table~\ref{tab:claims}.
+Lemma~\ref{lem:min-crit}, Theorem~\ref{thm:main}, Corollaries~\ref{cor:trifree} and~\ref{cor:bipartite}, and Remarks~\ref{rem:equality}--\ref{rem:barrier} are proved in full in the text. Computational checks specify the construction recipes and deterministic verification algorithms (Sections~4 and~6). The companion repository holds the bulk artifacts too large to print (the explicit \texttt{graph6} witness encodings, fuzz logs, verification scripts, and Lean~4 files), each identified individually in Table~\ref{tab:claims}.
 
 \subsection*{Claims ladder and formalization map}
 \begin{sloppypar}
@@ -359,6 +359,11 @@ A.~Carr,
 G.~Ducoffe and B.~Dumitru,
 \emph{Towards a more structured search for Erd\H{o}s--Gy\'{a}rf\'{a}s counter-examples},
 \texttt{arXiv:2609.28594v1}, 2026.
+
+\bibitem{Erdos1993}
+P.~Erd\H{o}s,
+\emph{On some of my favourite theorems},
+Quaestiones Math.\ \textbf{16} (1993), 333--350.
 
 \bibitem{Erdos1997}
 P.~Erd\H{o}s,
